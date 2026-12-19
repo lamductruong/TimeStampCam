@@ -53,7 +53,7 @@ object WatermarkRenderer {
         val w = result.width.toFloat()
         val h = result.height.toFloat()
         val scale = w / 1080f
-        val pad = 42f * scale
+        val pad = 32f * scale
 
         val timeText = TimeUtils.getTimeString(date, config.showSeconds)
         val dateText = TimeUtils.getDateString(date)
@@ -140,8 +140,8 @@ object WatermarkRenderer {
         }
 
         canvas.save()
-        val vx = w - 26f * scale
-        val vy = h * 0.56f
+        val vx = w - 14f * scale
+        val vy = h * 0.50f
         canvas.translate(vx, vy)
         canvas.rotate(-90f)
         val textW = vPaint.measureText(codeLabel)
@@ -189,7 +189,7 @@ object WatermarkRenderer {
         if (config.note.isNotBlank()) bottomLines.add("Ghi chú: ${config.note}")
 
         val infoPaint = makeShadowPaint(Color.WHITE, 34f * scale, bold = false)
-        val maxTextWidth = (w - pad * 2).toInt().coerceAtLeast(100)
+        val maxTextWidth = (w - pad * 2 - 230f * scale).toInt().coerceAtLeast(100)
         val infoText = bottomLines.joinToString("\n")
 
         val infoLayout = if (infoText.isNotEmpty()) {

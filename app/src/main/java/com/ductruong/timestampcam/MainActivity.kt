@@ -100,6 +100,7 @@ import com.ductruong.timestampcam.model.LocationInfo
 import com.ductruong.timestampcam.model.WatermarkConfig
 import com.ductruong.timestampcam.model.WatermarkTemplate
 import com.ductruong.timestampcam.ui.WatermarkPreviewOverlay
+import com.ductruong.timestampcam.ui.VerticalLocalCodeOverlay
 import com.ductruong.timestampcam.util.LocationHelper
 import com.ductruong.timestampcam.util.WatermarkRenderer
 import kotlinx.coroutines.delay
@@ -376,6 +377,12 @@ fun TimeStampCamApp() {
                             drawLine(color, Offset(0f, size.height * 2f / 3f), Offset(size.width, size.height * 2f / 3f), stroke)
                         }
                     }
+
+                    VerticalLocalCodeOverlay(
+                        config = config,
+                        currentTime = currentTime,
+                        modifier = Modifier.align(Alignment.CenterEnd)
+                    )
 
                     WatermarkPreviewOverlay(
                         config = config,

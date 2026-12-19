@@ -18,6 +18,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.layout.layout
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.size
@@ -65,7 +66,7 @@ fun WatermarkPreviewOverlay(
                                 colors = listOf(Color.Transparent, Color.Black.copy(alpha = 0.55f))
                             )
                         )
-                        .padding(horizontal = 16.dp, vertical = 14.dp)
+                        .padding(start = 14.dp, end = 112.dp, top = 14.dp, bottom = 12.dp)
                 ) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
@@ -154,7 +155,7 @@ fun WatermarkPreviewOverlay(
                     horizontalAlignment = Alignment.End,
                     modifier = Modifier
                         .align(Alignment.BottomEnd)
-                        .padding(end = 14.dp, bottom = 14.dp)
+                        .padding(end = 14.dp, bottom = 12.dp)
                 ) {
                     Row(verticalAlignment = Alignment.Bottom) {
                         Text(
@@ -186,39 +187,6 @@ fun WatermarkPreviewOverlay(
                     )
                 }
 
-                // Right-edge rotated vertical local code
-                val codePreview = TimeUtils.generateLocalPhotoCode(currentTime)
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier
-                        .align(Alignment.TopEnd)
-                        .padding(end = 4.dp, bottom = 84.dp)
-                        .rotate(-90f)
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .size(8.dp)
-                            .border(1.dp, Color.White.copy(alpha = 0.85f), CircleShape),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .size(3.dp)
-                                .clip(CircleShape)
-                                .background(accent)
-                        )
-                    }
-                    Spacer(modifier = Modifier.width(4.dp))
-                    Text(
-                        text = "$codePreview  Local Stamp",
-                        style = TextStyle(
-                            color = Color.White.copy(alpha = 0.9f),
-                            fontSize = 9.sp,
-                            fontWeight = FontWeight.Bold,
-                            shadow = shadowStyle
-                        )
-                    )
-                }
             }
 
             WatermarkTemplate.ATTENDANCE -> {
@@ -350,5 +318,61 @@ fun WatermarkPreviewOverlay(
                 }
             }
         }
+    }
+}
+
+@Composable
+fun VerticalLocalCodeOverlay(
+    config: WatermarkConfig,
+    currentTime: Date,
+    modifier: Modifier = Modifier
+) {
+    if (config.template != WatermarkTemplate.CLASSIC) return
+    val accent = config.accentColor.color
+    val codePreview = TimeUtils.generateLocalPhotoCode(currentTime)
+    val shadowStyle = Shadow(
+        color = Color.Black.copy(alpha = 0.75f),
+        offset = Offset(1f, 1f),
+        blurRadius = 3f
+    )
+
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = modifier
+            .padding(end = 2.dp)
+            .layout { measurable, constraints ->
+                val placeable = measurable.measure(constraints.copy(minWidth = 0, minHeight = 0, maxWidth = Int.MAX_VALUE))
+                layout(placeable.height, placeable.width) {
+                    placeable.place(
+                        x = (placeable.height - placeable.width) / 2,
+                        y = (placeable.width - placeable.height) / 2
+                    )
+                }
+            }
+            .rotate(-90f)
+    ) {
+        Box(
+            modifier = Modifier
+                .size(8.dp)
+                .border(1.dp, Color.White.copy(alpha = 0.9f), CircleShape),
+            contentAlignment = Alignment.Center
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(3.dp)
+                    .clip(CircleShape)
+                    .background(accent)
+            )
+        }
+        Spacer(modifier = Modifier.width(4.dp))
+        Text(
+            text = "$codePreview  Local Stamp",
+            style = TextStyle(
+                color = Color.White.copy(alpha = 0.92f),
+                fontSize = 9.5.sp,
+                fontWeight = FontWeight.Bold,
+                shadow = shadowStyle
+            )
+        )
     }
 }
