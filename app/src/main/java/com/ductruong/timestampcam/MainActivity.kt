@@ -13,6 +13,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.camera.core.Camera
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.ImageCapture
 import androidx.camera.core.ImageCaptureException
@@ -73,6 +74,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -193,6 +195,10 @@ fun TimeStampCamApp() {
     var lastThumbnail by remember { mutableStateOf<Bitmap?>(null) }
     var previewPhotoUri by remember { mutableStateOf<Uri?>(null) }
     var isCapturing by remember { mutableStateOf(false) }
+    var cameraRef by remember { mutableStateOf<Camera?>(null) }
+    var currentZoom by remember { mutableFloatStateOf(1f) }
+    var minZoomRatio by remember { mutableFloatStateOf(1f) }
+    var maxZoomRatio by remember { mutableFloatStateOf(5f) }
 
     val imageCapture = remember {
         ImageCapture.Builder()
@@ -246,7 +252,15 @@ fun TimeStampCamApp() {
                 .build()
             try {
                 cameraProvider.unbindAll()
-                cameraProvider.bindToLifecycle(lifecycleOwner, selector, preview, imageCapture)
+                val cam = cameraProvider.bindToLifecycle(lifecycleOwner, selector, preview, imageCapture)
+                cameraRef = cam
+                cam.cameraInfo.zoomState.value?.let { zs ->
+                    minZoomRatio = zs.minZoomRatio
+                    maxZoomRatio = zs.maxZoomRatio
+                    val clamped = currentZoom.coerceIn(minZoomRatio, maxZoomRatio)
+                    currentZoom = clamped
+                    cam.cameraControl.setZoomRatio(clamped)
+                }
             } catch (e: Exception) {
                 Toast.makeText(context, "Không thể mở camera: ${e.message}", Toast.LENGTH_SHORT).show()
             }
@@ -319,6 +333,7 @@ fun TimeStampCamApp() {
                 }
 
                 IconButton(onClick = {
+                    currentZoom = 1f
                     lensFacing = if (lensFacing == CameraSelector.LENS_FACING_BACK) {
                         CameraSelector.LENS_FACING_FRONT
                     } else {
@@ -368,6 +383,51 @@ fun TimeStampCamApp() {
                         currentTime = currentTime,
                         modifier = Modifier.align(Alignment.BottomStart)
                     )
+                }
+            }
+
+            // Zoom Preset Pills (0.6x, 1x, 2x, 3x)
+            val zoomPresets = listOf(0.6f, 1f, 2f, 3f)
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 6.dp, bottom = 2.dp),
+                horizontalArrangement = Arrangement.Center,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Row(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(22.dp))
+                        .background(Color.Black.copy(alpha = 0.55f))
+                        .padding(horizontal = 6.dp, vertical = 4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    zoomPresets.forEach { target ->
+                        val isSelected = kotlin.math.abs(currentZoom - target) < 0.15f
+                        val label = if (target == 0.6f) "0.6x" else "${target.toInt()}x"
+                        Box(
+                            modifier = Modifier
+                                .size(38.dp)
+                                .clip(CircleShape)
+                                .background(
+                                    if (isSelected) Color(0xFFFFD600) else Color(0xFF2A2A2A)
+                                )
+                                .clickable {
+                                    val clamped = target.coerceIn(minZoomRatio, maxZoomRatio)
+                                    currentZoom = clamped
+                                    cameraRef?.cameraControl?.setZoomRatio(clamped)
+                                },
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = label,
+                                color = if (isSelected) Color.Black else Color.White,
+                                fontSize = 11.5.sp,
+                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
+                            )
+                        }
+                    }
                 }
             }
 
