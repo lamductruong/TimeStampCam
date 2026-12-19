@@ -431,33 +431,6 @@ fun TimeStampCamApp() {
                 }
             }
 
-            // Template Selector Row
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .horizontalScroll(rememberScrollState())
-                    .padding(horizontal = 12.dp, vertical = 8.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                WatermarkTemplate.entries.forEach { tpl ->
-                    val selected = config.template == tpl
-                    Box(
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(18.dp))
-                            .background(if (selected) Color(0xFFFFD600) else Color(0xFF1F1F1F))
-                            .clickable { config = config.copy(template = tpl) }
-                            .padding(horizontal = 14.dp, vertical = 7.dp)
-                    ) {
-                        Text(
-                            text = tpl.displayName,
-                            color = if (selected) Color.Black else Color.White,
-                            fontSize = 13.sp,
-                            fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal
-                        )
-                    }
-                }
-            }
-
             // Bottom Shutter Controls
             Row(
                 modifier = Modifier
@@ -567,6 +540,33 @@ fun TimeStampCamApp() {
                     )
                 }
             }
+            // Template Selector Row
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState())
+                    .padding(horizontal = 12.dp, vertical = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                WatermarkTemplate.entries.forEach { tpl ->
+                    val selected = config.template == tpl
+                    Box(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(18.dp))
+                            .background(if (selected) Color(0xFFFFD600) else Color(0xFF1F1F1F))
+                            .clickable { config = config.copy(template = tpl) }
+                            .padding(horizontal = 14.dp, vertical = 7.dp)
+                    ) {
+                        Text(
+                            text = tpl.displayName,
+                            color = if (selected) Color.Black else Color.White,
+                            fontSize = 13.sp,
+                            fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal
+                        )
+                    }
+                }
+            }
+
         }
 
         // Fullscreen Photo Preview Overlay (for quick Share right after capture)
