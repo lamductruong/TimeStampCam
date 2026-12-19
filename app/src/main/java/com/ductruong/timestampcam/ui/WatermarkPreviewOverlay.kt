@@ -17,6 +17,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.size
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -71,36 +75,39 @@ fun WatermarkPreviewOverlay(
                             text = timeText,
                             style = TextStyle(
                                 color = Color.White,
-                                fontSize = if (config.showSeconds) 32.sp else 40.sp,
+                                fontSize = if (config.showSeconds) 34.sp else 44.sp,
                                 fontWeight = FontWeight.Bold,
+                                letterSpacing = (-1.5).sp,
                                 shadow = shadowStyle
                             )
                         )
                         Spacer(modifier = Modifier.width(10.dp))
                         Box(
                             modifier = Modifier
-                                .width(3.5.dp)
+                                .width(2.5.dp)
                                 .fillMaxHeight()
-                                .padding(vertical = 4.dp)
+                                .padding(vertical = 5.dp)
                                 .clip(RoundedCornerShape(2.dp))
                                 .background(accent)
                         )
-                        Spacer(modifier = Modifier.width(10.dp))
+                        Spacer(modifier = Modifier.width(9.dp))
                         Column {
                             Text(
                                 text = dateText,
                                 style = TextStyle(
                                     color = Color.White,
-                                    fontSize = 14.sp,
-                                    fontWeight = FontWeight.SemiBold,
+                                    fontSize = 13.5.sp,
+                                    fontWeight = FontWeight.Normal,
                                     shadow = shadowStyle
                                 )
                             )
+                            Spacer(modifier = Modifier.height(2.dp))
                             Text(
                                 text = dayText,
                                 style = TextStyle(
                                     color = Color.White,
-                                    fontSize = 13.sp,
+                                    fontSize = 13.5.sp,
+                                    fontWeight = FontWeight.SemiBold,
                                     shadow = shadowStyle
                                 )
                             )
@@ -140,6 +147,77 @@ fun WatermarkPreviewOverlay(
                             )
                         )
                     }
+                }
+
+                // Bottom-right two-tone TimeStampTag
+                Column(
+                    horizontalAlignment = Alignment.End,
+                    modifier = Modifier
+                        .align(Alignment.BottomEnd)
+                        .padding(end = 14.dp, bottom = 14.dp)
+                ) {
+                    Row(verticalAlignment = Alignment.Bottom) {
+                        Text(
+                            text = "Time",
+                            style = TextStyle(
+                                color = accent,
+                                fontSize = 17.sp,
+                                fontWeight = FontWeight.Bold,
+                                shadow = shadowStyle
+                            )
+                        )
+                        Text(
+                            text = "Stamp",
+                            style = TextStyle(
+                                color = Color.White,
+                                fontSize = 17.sp,
+                                fontWeight = FontWeight.Bold,
+                                shadow = shadowStyle
+                            )
+                        )
+                    }
+                    Text(
+                        text = "Chụp ngày giờ",
+                        style = TextStyle(
+                            color = Color.White.copy(alpha = 0.92f),
+                            fontSize = 10.sp,
+                            shadow = shadowStyle
+                        )
+                    )
+                }
+
+                // Right-edge rotated vertical local code
+                val codePreview = TimeUtils.generateLocalPhotoCode(currentTime)
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .padding(end = 4.dp, bottom = 84.dp)
+                        .rotate(-90f)
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(8.dp)
+                            .border(1.dp, Color.White.copy(alpha = 0.85f), CircleShape),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(3.dp)
+                                .clip(CircleShape)
+                                .background(accent)
+                        )
+                    }
+                    Spacer(modifier = Modifier.width(4.dp))
+                    Text(
+                        text = "$codePreview  Local Stamp",
+                        style = TextStyle(
+                            color = Color.White.copy(alpha = 0.9f),
+                            fontSize = 9.sp,
+                            fontWeight = FontWeight.Bold,
+                            shadow = shadowStyle
+                        )
+                    )
                 }
             }
 

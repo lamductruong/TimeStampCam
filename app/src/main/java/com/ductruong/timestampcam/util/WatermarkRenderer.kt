@@ -74,7 +74,91 @@ object WatermarkRenderer {
                 drawMinimalTemplate(canvas, w, h, scale, pad, timeText, dateText, dayText, accentColor, config, location)
             }
         }
+        if (config.template == WatermarkTemplate.CLASSIC) {
+            drawCornerTagAndVerticalCode(canvas, w, h, scale, pad, accentColor, date)
+        }
         return result
+    }
+
+    private fun drawCornerTagAndVerticalCode(
+        canvas: Canvas,
+        w: Float,
+        h: Float,
+        scale: Float,
+        pad: Float,
+        accentColor: Int,
+        date: Date
+    ) {
+        val condensedBold = Typeface.create("sans-serif-condensed", Typeface.BOLD)
+        val condensedNorm = Typeface.create("sans-serif-condensed", Typeface.NORMAL)
+
+        // Bottom-right two-tone logo tag: "Time" (accent) + "Stamp" (white) + subtitle
+        val part1 = "Time"
+        val part2 = "Stamp"
+        val subText = "Chụp ngày giờ"
+
+        val p1 = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = accentColor
+            textSize = 46f * scale
+            typeface = condensedBold
+            setShadowLayer(6f, 1.5f, 1.5f, Color.argb(185, 0, 0, 0))
+        }
+        val p2 = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.WHITE
+            textSize = 46f * scale
+            typeface = condensedBold
+            setShadowLayer(6f, 1.5f, 1.5f, Color.argb(185, 0, 0, 0))
+        }
+        val pSub = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.argb(235, 255, 255, 255)
+            textSize = 26f * scale
+            typeface = condensedNorm
+            setShadowLayer(5f, 1f, 1f, Color.argb(185, 0, 0, 0))
+        }
+
+        val w1 = p1.measureText(part1)
+        val w2 = p2.measureText(part2)
+        val totalW = w1 + w2
+        val tagX = w - pad - totalW
+        val subY = h - pad
+        val titleY = subY - 32f * scale
+
+        canvas.drawText(part1, tagX, titleY, p1)
+        canvas.drawText(part2, tagX + w1, titleY, p2)
+
+        val subW = pSub.measureText(subText)
+        canvas.drawText(subText, w - pad - subW, subY, pSub)
+
+        // Right-edge rotated vertical local photo code
+        val photoCode = TimeUtils.generateLocalPhotoCode(date)
+        val codeLabel = "$photoCode  Local Stamp"
+        val vPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.argb(230, 255, 255, 255)
+            textSize = 24f * scale
+            typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
+            setShadowLayer(5f, 1f, 1f, Color.argb(180, 0, 0, 0))
+        }
+
+        canvas.save()
+        val vx = w - 26f * scale
+        val vy = h * 0.56f
+        canvas.translate(vx, vy)
+        canvas.rotate(-90f)
+        val textW = vPaint.measureText(codeLabel)
+        canvas.drawText(codeLabel, -textW / 2f, 0f, vPaint)
+
+        // Small minimalist circle badge icon before vertical text
+        val cx = -textW / 2f - 18f * scale
+        val cy = -8f * scale
+        val circlePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.argb(220, 255, 255, 255)
+            style = Paint.Style.STROKE
+            strokeWidth = 2.5f * scale
+        }
+        canvas.drawCircle(cx, cy, 9f * scale, circlePaint)
+        val dotPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = accentColor }
+        canvas.drawCircle(cx, cy, 3.5f * scale, dotPaint)
+        canvas.restore()
     }
 
     private fun makeShadowPaint(color: Int, size: Float, bold: Boolean = false): TextPaint {
@@ -116,40 +200,61 @@ object WatermarkRenderer {
         } else null
 
         val infoHeight = infoLayout?.height?.toFloat() ?: 0f
-        val timePaint = makeShadowPaint(Color.WHITE, if (config.showSeconds) 88f * scale else 112f * scale, bold = true)
-        val datePaint = makeShadowPaint(Color.WHITE, 36f * scale, bold = true)
-        val dayPaint = makeShadowPaint(Color.WHITE, 34f * scale, bold = false)
+        val timeSize = if (config.showSeconds) 96f * scale else 128f * scale
+        val condensedBold = Typeface.create("sans-serif-condensed", Typeface.BOLD)
+        val timePaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.WHITE
+            textSize = timeSize
+            typeface = condensedBold
+            textScaleX = 0.88f
+            setShadowLayer(6f, 1.5f, 1.5f, Color.argb(180, 0, 0, 0))
+        }
+        val timeStrokePaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.argb(155, 0, 0, 0)
+            textSize = timeSize
+            typeface = condensedBold
+            textScaleX = 0.88f
+            style = Paint.Style.STROKE
+            strokeWidth = 3.2f * scale
+        }
+        val datePaint = makeShadowPaint(Color.WHITE, 36f * scale, bold = false).apply {
+            typeface = Typeface.create("sans-serif-condensed", Typeface.NORMAL)
+        }
+        val dayPaint = makeShadowPaint(Color.WHITE, 36f * scale, bold = true).apply {
+            typeface = Typeface.create("sans-serif-condensed", Typeface.BOLD)
+        }
 
         val timeWidth = timePaint.measureText(timeText)
-        val rowHeight = 104f * scale
-        val gap = if (infoHeight > 0) 20f * scale else 0f
+        val rowHeight = 112f * scale
+        val gap = if (infoHeight > 0) 18f * scale else 0f
         val topY = h - pad - infoHeight - gap - rowHeight
 
         // Draw subtle bottom gradient for readability
         val gradPaint = Paint().apply {
             shader = android.graphics.LinearGradient(
-                0f, topY - 80f * scale, 0f, h,
-                Color.TRANSPARENT, Color.argb(150, 0, 0, 0),
+                0f, topY - 70f * scale, 0f, h,
+                Color.TRANSPARENT, Color.argb(120, 0, 0, 0),
                 android.graphics.Shader.TileMode.CLAMP
             )
         }
-        canvas.drawRect(0f, topY - 80f * scale, w, h, gradPaint)
+        canvas.drawRect(0f, topY - 70f * scale, w, h, gradPaint)
 
-        // Big Time
-        canvas.drawText(timeText, pad, topY + rowHeight - 16f * scale, timePaint)
+        // Tall Condensed Clock with subtle dark outline
+        canvas.drawText(timeText, pad, topY + rowHeight - 10f * scale, timeStrokePaint)
+        canvas.drawText(timeText, pad, topY + rowHeight - 10f * scale, timePaint)
 
-        // Accent Vertical Bar
+        // Thin Accent Vertical Bar
         val barX = pad + timeWidth + 24f * scale
         val barPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = accentColor }
         canvas.drawRoundRect(
-            RectF(barX, topY + 12f * scale, barX + 8f * scale, topY + rowHeight - 8f * scale),
-            4f * scale, 4f * scale, barPaint
+            RectF(barX, topY + 12f * scale, barX + 5.5f * scale, topY + rowHeight - 6f * scale),
+            3f * scale, 3f * scale, barPaint
         )
 
-        // Date & Vietnamese Day
-        val textX = barX + 24f * scale
+        // Date ("19 Tháng 12,2026") & Vietnamese Day ("Thứ Bảy")
+        val textX = barX + 20f * scale
         canvas.drawText(dateText, textX, topY + 46f * scale, datePaint)
-        canvas.drawText(dayText, textX, topY + 90f * scale, dayPaint)
+        canvas.drawText(dayText, textX, topY + 96f * scale, dayPaint)
 
         // Address / Coords / Note
         if (infoLayout != null) {
