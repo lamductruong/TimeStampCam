@@ -106,8 +106,7 @@ object WatermarkRenderer {
 
         val infoPaint = makeShadowPaint(Color.WHITE, 34f * scale, bold = false)
         val maxTextWidth = (w - pad * 2).toInt().coerceAtLeast(100)
-        val infoText = bottomLines.joinToString("
-")
+        val infoText = bottomLines.joinToString("\n")
 
         val infoLayout = if (infoText.isNotEmpty()) {
             StaticLayout.Builder.obtain(infoText, 0, infoText.length, infoPaint, maxTextWidth)
@@ -186,8 +185,7 @@ object WatermarkRenderer {
             color = Color.WHITE
             textSize = 31f * scale
         }
-        val bodyText = lines.joinToString("
-")
+        val bodyText = lines.joinToString("\n")
         val bodyLayout = if (bodyText.isNotEmpty()) {
             StaticLayout.Builder.obtain(bodyText, 0, bodyText.length, bodyPaint, (cardWidth - innerPad * 2).toInt())
                 .setLineSpacing(5f * scale, 1f)
@@ -270,8 +268,7 @@ object WatermarkRenderer {
             color = Color.WHITE
             textSize = 30f * scale
         }
-        val bodyText = rows.joinToString("
-")
+        val bodyText = rows.joinToString("\n")
         val bodyLayout = StaticLayout.Builder.obtain(
             bodyText, 0, bodyText.length, bodyPaint, (cardWidth - innerPad * 2 - 14f * scale).toInt()
         ).setLineSpacing(8f * scale, 1f).build()
